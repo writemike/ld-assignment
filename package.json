@@ -1,0 +1,20 @@
+{
+  "name": "calculator-app",
+  "version": "6.0.0",
+  "description": "Web-based calculator with EJS templating, session auth, and a clickable UI",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "nodemon --exec \"node --env-file=.env\" src/server.js"
+  },
+  "dependencies": {
+    "@launchdarkly/node-server-sdk": "^9.10.12",
+    "ejs": "^3.1.10",
+    "express": "^5.2.1",
+    "express-session": "^1.18.1",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

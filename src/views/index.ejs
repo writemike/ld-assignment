@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= appName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0d0f14;
+      --surface:    #161b24;
+      --border:     #1e2736;
+      --accent:     #00e5ff;
+      --accent2:    #ff4b6e;
+      --op-color:   #ffb700;
+      --text:       #e8edf5;
+      --muted:      #4a5568;
+      --display-bg: #0a0d12;
+      --font-mono:  'Share Tech Mono', monospace;
+      --font-title: 'Bebas Neue', sans-serif;
+      --glow:       0 0 12px rgba(0,229,255,0.35);
+      --glow-btn:   0 0 18px rgba(0,229,255,0.25);
+    }
+
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      color: var(--text);
+      padding: 1rem;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    header h1 {
+      font-family: var(--font-title);
+      font-size: 2.8rem;
+      letter-spacing: 6px;
+      color: var(--accent);
+      text-shadow: var(--glow);
+    }
+
+    .user-badge {
+      margin-top: 0.35rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* EJS injects the username directly — no JS fetch needed */
+    .user-badge span { color: var(--accent2); }
+
+    .logout-inline {
+      padding: 0.2rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      line-height: 1.4;
+    }
+    .logout-inline:hover {
+      color: var(--accent2);
+      border-color: rgba(255,75,110,0.45);
+      background: rgba(255,75,110,0.07);
+    }
+
+    .calc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      width: min(360px, 100%);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,255,0.06);
+      animation: fadeUp 0.5s ease both 0.1s;
+    }
+
+    .display {
+      background: var(--display-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .display::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.4;
+    }
+
+    .display .expression { font-size: 0.8rem; color: var(--muted); min-height: 1.2em; text-align: right; }
+    .display .value      { font-size: 2.2rem; color: var(--text); word-break: break-all; text-align: right; transition: color 0.2s; }
+    .display.result .value { color: var(--accent); text-shadow: var(--glow); }
+    .display.error  .value { color: var(--accent2); font-size: 1.1rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+
+    button {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      padding: 1rem 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #1a2030;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover  { background: #222b3d; border-color: var(--muted); }
+    button:active { transform: scale(0.94); }
+
+    button.op    { color: var(--op-color); border-color: rgba(255,183,0,0.2); }
+    button.op:hover { background: rgba(255,183,0,0.08); border-color: rgba(255,183,0,0.5); }
+
+    button.clear    { color: var(--accent2); border-color: rgba(255,75,110,0.2); }
+    button.clear:hover { background: rgba(255,75,110,0.08); border-color: rgba(255,75,110,0.5); }
+
+    button.eq {
+      background: var(--accent); color: #000;
+      border-color: var(--accent); font-size: 1.3rem;
+      box-shadow: var(--glow-btn);
+    }
+    button.eq:hover { background: #33ecff; box-shadow: 0 0 24px rgba(0,229,255,0.5); }
+
+    button.zero { grid-column: span 2; }
+
+    .logout-btn {
+      display: block;
+      width: 100%;
+      margin-top: 0.75rem;
+      padding: 0.6rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .logout-btn:hover {
+      color: var(--accent2);
+      border-color: rgba(255,75,110,0.4);
+      background: rgba(255,75,110,0.06);
+    }
+
+    footer {
+      margin-top: 1.25rem;
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes flash {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+    .flash { animation: flash 0.25s ease; }
+  </style>
+</head>
+<body>
+
+<header>
+  <%# EJS renders the app name and authenticated username server-side %>
+  <h1><%= appName %></h1>
+  <p class="user-badge">
+    signed in as <span><%= user %></span>
+    <button class="logout-inline" id="logout-btn">⏻ sign out</button>
+  </p>
+</header>
+
+<div class="calc">
+  <div class="display" id="display">
+    <div class="expression" id="expression"></div>
+    <div class="value" id="value">0</div>
+  </div>
+
+  <div class="grid">
+    <button class="clear" data-action="clear">C</button>
+    <button class="clear" data-action="sign">+/−</button>
+    <button class="clear" data-action="percent">%</button>
+    <button class="op"    data-action="op" data-op="/">÷</button>
+
+    <button data-action="digit" data-digit="7">7</button>
+    <button data-action="digit" data-digit="8">8</button>
+    <button data-action="digit" data-digit="9">9</button>
+    <button class="op"   data-action="op" data-op="*">×</button>
+
+    <button data-action="digit" data-digit="4">4</button>
+    <button data-action="digit" data-digit="5">5</button>
+    <button data-action="digit" data-digit="6">6</button>
+    <button class="op"   data-action="op" data-op="-">−</button>
+
+    <button data-action="digit" data-digit="1">1</button>
+    <button data-action="digit" data-digit="2">2</button>
+    <button data-action="digit" data-digit="3">3</button>
+    <button class="op"   data-action="op" data-op="+">+</button>
+
+    <button class="zero" data-action="digit" data-digit="0">0</button>
+    <button data-action="decimal">.</button>
+    <button class="eq"   data-action="equals">=</button>
+  </div>
+
+</div>
+
+<%# EJS renders the footer year server-side %>
+<footer>&copy; <%= year %> CALC &mdash; powered by EJS + Express</footer>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  const opMap   = { "+": "add", "-": "subtract", "*": "multiply", "/": "divide" };
+  const opLabel = { "+": "+",   "-": "−",         "*": "×",        "/": "÷" };
+
+  let state = { current: "0", previous: null, op: null, justEvaled: false, waitingForOperand: false };
+
+  const displayEl    = document.getElementById("display");
+  const valueEl      = document.getElementById("value");
+  const expressionEl = document.getElementById("expression");
+
+  function render(val, expr = "", mode = "") {
+    valueEl.textContent      = val;
+    expressionEl.textContent = expr;
+    displayEl.className      = "display " + mode;
+  }
+
+  function flash() {
+    valueEl.classList.remove("flash");
+    void valueEl.offsetWidth;
+    valueEl.classList.add("flash");
+  }
+
+  function buildExpr(pendingOp) {
+    const p  = state.previous ?? "";
+    const op = pendingOp ?? state.op ?? "";
+    return p ? `${p} ${opLabel[op] || op}` : "";
+  }
+
+  // ── Button handlers ────────────────────────────────────────────────────────
+  function handleDigit(d) {
+    if (state.justEvaled || state.waitingForOperand) {
+      // Start fresh after = or after an operator was pressed
+      state.current          = d;
+      state.justEvaled       = false;
+      state.waitingForOperand = false;
+    } else {
+      state.current = state.current === "0" ? d : state.current + d;
+    }
+    render(state.current, buildExpr());
+  }
+
+  function handleDecimal() {
+    if (state.justEvaled || state.waitingForOperand) {
+      state.current           = "0.";
+      state.justEvaled        = false;
+      state.waitingForOperand = false;
+    } else if (!state.current.includes(".")) {
+      state.current += ".";
+    }
+    render(state.current, buildExpr());
+  }
+
+  function handleOp(op) {
+    if (state.op && !state.justEvaled && !state.waitingForOperand) evaluate(false);
+    state.previous          = state.current;
+    state.op                = op;
+    state.justEvaled        = false;
+    state.waitingForOperand = true;   // ← next digit starts a new number
+    render(state.current, buildExpr(op));
+  }
+
+  function handleClear() {
+    state = { current: "0", previous: null, op: null, justEvaled: false, waitingForOperand: false };
+    render("0", "");
+  }
+
+  function handleSign() {
+    state.current = String(parseFloat(state.current) * -1);
+    render(state.current, buildExpr());
+  }
+
+  function handlePercent() {
+    state.current = String(parseFloat(state.current) / 100);
+    render(state.current, buildExpr());
+  }
+
+  // This is where the Client-side ID goes!
+  // We inject the ID and User from the Express server
+  // LaunchDarkly client-side SDK — only initialise when an ID is provided.
+  const ldClientId = "<%= ldClientId || '' %>";
+  if (ldClientId && typeof LDClient !== 'undefined') {
+    const ldUser   = { key: "<%= user %>" };
+    const ldclient = LDClient.initialize(ldClientId, ldUser);
+
+    ldclient.on('ready', () => {
+      console.log("Frontend LaunchDarkly initialized!");
+
+      ldclient.on('change:addFunction', (newValue) => {
+        console.log("Switching to:", newValue);
+      });
+    });
+  }
+
+  // ── API call ───────────────────────────────────────────────────────────────
+  async function evaluate(finalEval = true) {
+    if (!state.op || state.previous === null) return;
+    const a        = parseFloat(state.previous);
+    const b        = parseFloat(state.current);
+    const endpoint = opMap[state.op];
+    const expr     = `${state.previous} ${opLabel[state.op]} ${state.current}`;
+
+    try {
+      const res  = await fetch(`/api/${endpoint}?a=${a}&b=${b}`);
+      const data = await res.json();
+
+      if (data.error) {
+        flash();
+        render(data.error, expr + " =", "error");
+        state = { current: "0", previous: null, op: null, justEvaled: true, waitingForOperand: false };
+        return;
+      }
+
+      const result = String(
+        Number.isInteger(data.result) ? data.result : parseFloat(data.result.toFixed(10))
+      );
+
+      flash();
+      if (finalEval) {
+        render(result, expr + " =", "result");
+        state = { current: result, previous: null, op: null, justEvaled: true, waitingForOperand: false };
+      } else {
+        state.current           = result;
+        state.previous          = null;
+        state.waitingForOperand = false;
+      }
+    } catch {
+      render("Error", "", "error");
+    }
+  }
+
+
+
+  // ── Logout ─────────────────────────────────────────────────────────────────
+  // Session-based logout: the server destroys the session and redirects to
+  // /login. No browser credential cache issues — logout always works reliably.
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    window.location.href = "/logout";
+  });
+
+  // ── Event delegation ───────────────────────────────────────────────────────
+  document.querySelector(".grid").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const { action, digit, op } = btn.dataset;
+    if (action === "digit")   handleDigit(digit);
+    if (action === "decimal") handleDecimal();
+    if (action === "op")      handleOp(op);
+    if (action === "equals")  evaluate(true);
+    if (action === "clear")   handleClear();
+    if (action === "sign")    handleSign();
+    if (action === "percent") handlePercent();
+  });
+
+  // ── Keyboard support ───────────────────────────────────────────────────────
+  document.addEventListener("keydown", e => {
+    if (e.key >= "0" && e.key <= "9")         handleDigit(e.key);
+    if (e.key === ".")                          handleDecimal();
+    if (["+","-","*","/"].includes(e.key))     handleOp(e.key);
+    if (e.key === "Enter" || e.key === "=")    evaluate(true);
+    if (e.key === "Escape" || e.key === "c")   handleClear();
+    if (e.key === "Backspace") {
+      state.current = state.current.length > 1 ? state.current.slice(0, -1) : "0";
+      render(state.current, buildExpr());
+    }
+  });
+</script>
+</body>
+</html>

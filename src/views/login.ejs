@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= appName %> — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0d0f14;
+      --surface: #161b24;
+      --border:  #1e2736;
+      --accent:  #00e5ff;
+      --accent2: #ff4b6e;
+      --text:    #e8edf5;
+      --muted:   #4a5568;
+      --input-bg:#0a0d12;
+      --glow:    0 0 12px rgba(0,229,255,0.35);
+    }
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--text);
+      padding: 1rem;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    header { text-align: center; margin-bottom: 1.75rem; animation: fadeDown 0.4s ease both; }
+    header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      letter-spacing: 6px;
+      color: var(--accent);
+      text-shadow: var(--glow);
+    }
+    header p { font-size: 0.72rem; letter-spacing: 2px; color: var(--muted); margin-top: 0.3rem; text-transform: uppercase; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem 1.75rem;
+      width: min(340px, 100%);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,255,0.06);
+      animation: fadeUp 0.45s ease both 0.05s;
+    }
+
+    .error {
+      background: rgba(255,75,110,0.08);
+      border: 1px solid rgba(255,75,110,0.35);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.75rem;
+      color: var(--accent2);
+      letter-spacing: 1px;
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      margin-bottom: 1rem;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,229,255,0.12);
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--accent);
+      color: #000;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0,229,255,0.25);
+      transition: background 0.15s, box-shadow 0.15s;
+      margin-top: 0.25rem;
+    }
+    button[type="submit"]:hover {
+      background: #33ecff;
+      box-shadow: 0 0 28px rgba(0,229,255,0.45);
+    }
+
+    footer { margin-top: 1.5rem; font-size: 0.62rem; letter-spacing: 1px; color: var(--muted); text-align: center; }
+
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(18px);  } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><%= appName %></h1>
+    <p>Sign in to continue</p>
+  </header>
+
+  <div class="card">
+    <% if (error) { %>
+      <div class="error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/login">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" autofocus required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required />
+
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+
+  <footer>&copy; <%= year %> CALC &mdash; powered by EJS + Express</footer>
+</body>
+</html>
